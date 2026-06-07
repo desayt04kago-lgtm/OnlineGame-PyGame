@@ -1,6 +1,7 @@
 import socket
 import time
 
+users = [] # создали список для хранения активных игроков
 # Указали 1) AF_INET - c каким сеймеством ip нужно работать 2) SOCK_STREAM - Тип общения: двухсторонний, и туда и сюда
 main_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM) # применили основные настройки для работы.
 # SOL_SOCKET - тип доступа, чем выше уровень - тем больше возможностей SO_REUSEADDR - переиспользвание ip, чтобы можно перезаходить
@@ -13,6 +14,13 @@ while True: # беск. цикл который будет принимать п
     try:
         new_socket, addr = main_socket.accept() # принимаем данные о клиенте ($$$$, ip и port)
         print(new_socket, addr)
+        users.append(new_socket)  # засунули данные про сокет игрока в список, чтобы обмениться текстовыми данными
     except BlockingIOError:
         pass # в случае ошибки ничего не делать
+    for player_socket in users: # перебрали всех активных игроков
+        try:
+            text = player_socket.recv(1024).decode() # достаём сообщение которое игрок ВОЗМОЖНО нам отправил
+            print(text)
+        except BlockingIOError:
+            pass
     time.sleep(1)
