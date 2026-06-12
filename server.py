@@ -12,15 +12,16 @@ main_socket.listen(5) # указали, сколько клиентов могу
 
 while True: # беск. цикл который будет принимать подключения
     try:
+        #print('[Waiting for connection]')
         new_socket, addr = main_socket.accept() # принимаем данные о клиенте ($$$$, ip и port)
-        print(new_socket, addr)
+        print('[Connected]')
         users.append(new_socket)  # засунули данные про сокет игрока в список, чтобы обмениться текстовыми данными
     except BlockingIOError:
         pass # в случае ошибки ничего не делать
     for player_socket in users: # перебрали всех активных игроков
         try:
             text = player_socket.recv(1024).decode() # достаём сообщение которое игрок ВОЗМОЖНО нам отправил
-            print(text)
+            print(f'[MESSAGE] - {text}')
         except BlockingIOError:
             pass
-    time.sleep(1)
+    time.sleep(0.010)
