@@ -4,7 +4,7 @@ import pygame
 import math
 
 def draw_circle():
-    pygame.draw.circle(screen, "red", (WIDTH / 2, HEIGHT / 2), radius, width=100)
+    pygame.draw.circle(screen, "red", (ball_x, ball_y), radius, width=100)
 def draw_text(text, color, x, y, font, size):
     font_style = pygame.font.SysFont(font, size)
     t = font_style.render(text, True, color)
