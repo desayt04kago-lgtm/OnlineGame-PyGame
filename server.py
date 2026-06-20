@@ -1,7 +1,9 @@
 import socket
 import time
+from database import LocalPlayer, Users
+from database import merge_new_player, get_user_by_address
 
-users = [] # создали список для хранения активных игроков
+users = {} # создали словарь для хранения активных игроков
 # Указали 1) AF_INET - c каким сеймеством ip нужно работать 2) SOCK_STREAM - Тип общения: двухсторонний, и туда и сюда
 main_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM) # применили основные настройки для работы.
 # SOL_SOCKET - тип доступа, чем выше уровень - тем больше возможностей SO_REUSEADDR - переиспользвание ip, чтобы можно перезаходить
@@ -14,8 +16,11 @@ while True: # беск. цикл который будет принимать п
     try:
         #print('[Waiting for connection]')
         new_socket, addr = main_socket.accept() # принимаем данные о клиенте ($$$$, ip и port)
+        player = Users("11", addr) # создали объект игрока
+        merge_new_player(player) # запислали в таблицу
+        user = get_user_by_address(f'({addr[0]},{addr[1]})') # нашли в таблице
+        users[addr] = player # засунули данные про сокет игрока в список, чтобы обмениться текстовыми данными
         print('[Connected]')
-        users.append(new_socket)  # засунули данные про сокет игрока в список, чтобы обмениться текстовыми данными
     except BlockingIOError:
         pass # в случае ошибки ничего не делать
     for player_socket in users: # перебрали всех активных игроков
@@ -25,3 +30,4 @@ while True: # беск. цикл который будет принимать п
         except BlockingIOError:
             pass
     time.sleep(0.010)
+    print(users)
