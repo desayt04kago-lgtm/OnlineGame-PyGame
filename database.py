@@ -50,3 +50,7 @@ def get_user_by_address(addr):
     print(user.id, user.nick)
     return user
 
+def delete_user_by_id(id_user):
+    session.query(Users).filter(Users.id == id_user).delete()
+    session.commit()
+    return True
